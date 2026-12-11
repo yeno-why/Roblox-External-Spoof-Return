@@ -14,8 +14,8 @@ pub struct shared_memory {
     pub enabled: bool,
     pub set: usize,
     pub get: usize, 
+    pub real: usize,
     pub spoof: usize,
-    pub why: usize,
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -36,22 +36,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let set: usize = pm.read_ptr(descriptor + 0x10)?;
     println!("set: {:#X}", set);
 
-    let spoof = Vector3(0.27451, 0.27451, 0.27451);
+    let real = Vector3(0.27451, 0.27451, 0.27451);
+    let real_bytes: &[u8] = unsafe{ std::slice::from_raw_parts(&real as *const Vector3 as *const u8, sizeof::<Vector3>()) };
+    let real_addr = pm.allocate_ex(real_bytes.len(), allocation::MEM_COMMIT | allocation::MEM_RESERVE, protection::PAGE_READWRITE)?;
+    pm.write_bytes(real_addr, real_bytes)?;
+
+    let spoof = Vector3(1.0, 0.0, 1.0);
     let spoof_bytes: &[u8] = unsafe{ std::slice::from_raw_parts(&spoof as *const Vector3 as *const u8, sizeof::<Vector3>()) };
     let spoof_addr = pm.allocate_ex(spoof_bytes.len(), allocation::MEM_COMMIT | allocation::MEM_RESERVE, protection::PAGE_READWRITE)?;
     pm.write_bytes(spoof_addr, spoof_bytes)?;
-
-    let why = Vector3(1.0, 0.0, 1.0);
-    let why_bytes: &[u8] = unsafe{ std::slice::from_raw_parts(&why as *const Vector3 as *const u8, sizeof::<Vector3>()) };
-    let why_addr = pm.allocate_ex(why_bytes.len(), allocation::MEM_COMMIT | allocation::MEM_RESERVE, protection::PAGE_READWRITE)?;
-    pm.write_bytes(why_addr, why_bytes)?;
 
     let sm: shared_memory = shared_memory {
         enabled: true,
         set: set,
         get: get,
+        real: real_addr,
         spoof: spoof_addr,
-        why: why_addr,
     };
 
     let bytes: &[u8] = unsafe{ std::slice::from_raw_parts(&sm as *const shared_memory as *const u8, std::mem::size_of::<shared_memory>()) };

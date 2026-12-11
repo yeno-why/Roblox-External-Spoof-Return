@@ -5,8 +5,8 @@ struc shared_memory
     .pad:     resb 7
     .set:     resq 1
     .get:     resq 1
+    .real:    resq 1
     .spoof:   resq 1
-    .why:     resq 1
 endstruc
 
 data:
@@ -16,23 +16,23 @@ data:
 
     movabs rbx, 0x1151721933
 
-    mov rdi, [rbx + shared_memory.spoof]
+    mov rdi, [rbx + shared_memory.real]
     test rdi, rdi
     jz .return
 
     mov eax, [rdx]
-    mov [rdi], eax
+    mov [rdi], eax     ; r
 
     mov eax, [rdx + 4]
-    mov [rdi + 4], eax
+    mov [rdi + 4], eax ; g
 
     mov eax, [rdx + 8]
-    mov [rdi + 8], eax
-
+    mov [rdi + 8], eax ; b
+ 
     test byte [rbx + shared_memory.enabled], 1
     jz .return
 
-    mov rdx, [rbx + shared_memory.why]
+    mov rdx, [rbx + shared_memory.spoof]
 
 .return:
     mov r11, [rbx + shared_memory.set]
