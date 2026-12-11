@@ -89,7 +89,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     pm.write_ptr(descriptor + 0x8, get_addr)?;
     pm.write_ptr(descriptor + 0x10, set_addr)?;
 
-    println!("set color like 1, 1, 1 or exit to unhook and exit.\n----------------------------------------------------\n");
+    println!("set color like 1, 1, 1 or exit to unhook (id say leave b4 you do this if teh game has a anti-cheat) and exit.\n----------------------------------------------------\n");
 
     let stdin = io::stdin();
     let mut input = String::new();
