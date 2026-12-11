@@ -2,7 +2,7 @@ include!(concat!(env!("OUT_DIR"), "/asm_blobs.rs"));
 use pymem::{Pymem, protection, allocation};
 use std::mem::size_of as sizeof;
 
-pub const LIGHTING_AMBIENT: usize = 0x86CFA98;
+mod offsets;
 
 #[repr(C)]
 #[derive(Debug, Clone, Copy, Default)]
@@ -13,7 +13,7 @@ pub struct Vector3(pub f32, pub f32, pub f32);
 pub struct shared_memory {
     pub enabled: bool,
     pub set: usize,
-    pub get: usize,
+    pub get: usize, 
     pub spoof: usize,
     pub why: usize,
 }
@@ -27,7 +27,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let shlwapi = pm.module("shlwapi.dll")?; // the goat
     println!("shlwapi: {:#X}", shlwapi.base);
 
-    let descriptor: usize = pm.read_ptr(base + LIGHTING_AMBIENT)?;
+    let descriptor: usize = pm.read_ptr(base + offsets::LIGHTING_AMBIENT)?;
     println!("descriptor: {:#X}", descriptor);
 
     let get: usize = pm.read_ptr(descriptor + 0x8)?; 
@@ -41,7 +41,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let spoof_addr = pm.allocate_ex(spoof_bytes.len(), allocation::MEM_COMMIT | allocation::MEM_RESERVE, protection::PAGE_READWRITE)?;
     pm.write_bytes(spoof_addr, spoof_bytes)?;
 
-    let why = Vector3(1.0, 1.0, 1.0);
+    let why = Vector3(1.0, 0.0, 1.0);
     let why_bytes: &[u8] = unsafe{ std::slice::from_raw_parts(&why as *const Vector3 as *const u8, sizeof::<Vector3>()) };
     let why_addr = pm.allocate_ex(why_bytes.len(), allocation::MEM_COMMIT | allocation::MEM_RESERVE, protection::PAGE_READWRITE)?;
     pm.write_bytes(why_addr, why_bytes)?;
